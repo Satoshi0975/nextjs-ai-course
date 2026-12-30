@@ -1,0 +1,42 @@
+[
+  {
+    "slug": "deploy-checklist",
+    "title": "正式環境部署檢查清單",
+    "category": "維運",
+    "author": "平台組",
+    "updatedAt": "2026-11-02",
+    "body": "每次部署到正式環境前，請依序確認：\n1. 主幹分支的 CI 全部通過，包含單元測試與 E2E 測試。\n2. 資料庫 migration 已在測試環境跑過，且有對應的回滾腳本。\n3. 新的環境變數已經在部署平台設定好，不要把金鑰寫進程式碼。\n4. 部署時段避開每月 1 日與 15 日的結帳批次。\n5. 部署後 30 分鐘內觀察錯誤率與 p95 延遲，若錯誤率超過 1% 立即回滾。\n回滾指令與聯絡窗口請見值班手冊。"
+  },
+  {
+    "slug": "on-call-runbook",
+    "title": "值班手冊與事件處理流程",
+    "category": "維運",
+    "author": "平台組",
+    "updatedAt": "2026-10-18",
+    "body": "值班工程師每週一 10:00 交接。收到告警後 15 分鐘內必須在事件頻道回報「已收到」。\n事件分級：P1 為全站無法使用或資料錯誤，需在 30 分鐘內通知主管；P2 為部分功能異常；P3 為不影響使用者的問題。\n處理原則：先止血（回滾、降級、關閉功能開關），再找根因。事件結束後 3 個工作天內完成事後檢討（postmortem），重點是改善流程，不是追究個人。"
+  },
+  {
+    "slug": "code-review-guide",
+    "title": "Code Review 規範",
+    "category": "開發流程",
+    "author": "架構組",
+    "updatedAt": "2026-09-30",
+    "body": "每個 Pull Request 至少需要一位 reviewer 核准才能合併。PR 盡量控制在 400 行以內，超過請拆分。\nReviewer 優先看：正確性、安全性（輸入驗證、權限檢查、機密資料外洩）、可讀性，最後才是風格。風格問題交給 ESLint 與 Prettier 自動處理。\n留言請具體並給出建議，例如「這裡若 userId 為空會丟例外，建議先檢查」。作者回覆後由 reviewer 決定是否 resolve。"
+  },
+  {
+    "slug": "api-error-codes",
+    "title": "API 錯誤碼與回應格式",
+    "category": "API 設計",
+    "author": "架構組",
+    "updatedAt": "2026-11-20",
+    "body": "所有對外 API 統一回傳 JSON：{ \"code\": string, \"message\": string, \"traceId\": string }。\n常用錯誤碼：VALIDATION_FAILED（400，欄位驗證失敗）、UNAUTHORIZED（401，未登入或 token 過期）、FORBIDDEN（403，權限不足）、NOT_FOUND（404）、RATE_LIMITED（429，超過呼叫頻率，需看 Retry-After 標頭）、INTERNAL_ERROR（500）。\nmessage 只能放給使用者看的訊息，堆疊資訊只寫進日誌並用 traceId 串起來。"
+  },
+  {
+    "slug": "llm-usage-policy",
+    "title": "內部使用大型語言模型（LLM）準則",
+    "category": "AI",
+    "author": "資安組",
+    "updatedAt": "2026-12-05",
+    "body": "1. 只能使用公司核准的模型供應商與帳號，API 金鑰只放在伺服器端環境變數。\n2. 不得把客戶個資、身分證字號、帳號密碼送進模型；必要時先做遮罩。\n3. 所有 AI 回答都要讓使用者知道是 AI 產生的，並附上資料來源。\n4. 工具（tool）只能做唯讀查詢；任何會寫入或寄送的動作都要人工確認。\n5. 系統提示詞與使用者輸入要分開，並假設使用者輸入可能含有提示詞注入（prompt injection）。\n6. 每個請求記錄 token 用量與延遲，方便追蹤成本。"
+  }
+]
